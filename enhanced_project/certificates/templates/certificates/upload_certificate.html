@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Certificate — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f5f3ff;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+  .card{background:#fff;padding:40px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.12);width:100%;max-width:440px}
+  h2{font-size:22px;font-weight:800;margin-bottom:6px;color:#1e293b}
+  .sub{font-size:14px;color:#64748b;margin-bottom:24px}
+  label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:5px}
+  input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:16px;outline:none;transition:border .2s;font-family:inherit}
+  input:focus{border-color:#7c3aed}
+  .btn{width:100%;padding:13px;background:#7c3aed;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#6d28d9}
+  .btn-back{width:100%;padding:13px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:15px;font-weight:600;margin-top:10px;text-decoration:none;display:block;text-align:center}
+  .alert-error{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;font-weight:600;background:#fee2e2;color:#991b1b}
+  .alert-success{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;font-weight:600;background:#d1fae5;color:#065f46}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Upload Certificate</h2>
+  <p class="sub">Upload a verified academic certificate for a student</p>
+  {% if messages %}{% for msg in messages %}<div class="alert-{% if msg.tags == 'error' %}error{% else %}success{% endif %}">{{ msg }}</div>{% endfor %}{% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label>Student ID</label>
+    <input name="student_id" placeholder="Enter student ID" required>
+    <label>Course / Degree</label>
+    <input name="course" placeholder="e.g. B.Tech Computer Science" required>
+    <label>Semester</label>
+    <input name="semester" placeholder="e.g. 4" required>
+    <label>Grade / CGPA </label>
+    <input name="grade" placeholder="e.g. A or 8.5">
+    <label>Year of Completion</label>
+    <input name="year" placeholder="e.g. 2024" required>
+    <label>Certificate File </label>
+    <input type="file" name="certificate_file" accept=".pdf,.jpg,.png">
+    <button type="submit" class="btn">Submit Certificate</button>
+  </form>
+  <a href="{% url 'authority_dashboard' %}" class="btn-back">&#8592; Back</a>
+</div>
+</body>
+</html>

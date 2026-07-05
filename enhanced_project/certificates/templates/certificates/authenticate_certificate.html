@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Certificate — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#fdf2f8;min-height:100vh;padding:30px 16px}
+  .container{max-width:720px;margin:0 auto}
+  .card{background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);padding:32px;margin-bottom:20px}
+  h2{font-size:20px;font-weight:800;margin-bottom:6px;color:#1e293b}
+  .sub{font-size:14px;color:#64748b;margin-bottom:22px}
+  label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:5px}
+  input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:16px;outline:none}
+  input:focus{border-color:#db2777}
+  .btn{width:100%;padding:13px;background:#db2777;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn-back{display:block;text-align:center;margin-top:12px;padding:12px;background:#f1f5f9;color:#475569;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+  .result-verified{background:#d1fae5;border:1.5px solid #6ee7b7;border-radius:12px;padding:16px;margin-bottom:16px;color:#065f46;font-weight:700;font-size:15px}
+  .result-error,.result-no_access{background:#fee2e2;border:1.5px solid #fca5a5;border-radius:12px;padding:16px;margin-bottom:16px;color:#991b1b;font-weight:700;font-size:15px}
+  .result-no_access{background:#fef9c3;border-color:#fde68a;color:#854d0e}
+
+  /* Certificate card with image + QR */
+  .cert-card{border:1.5px solid #e2e8f0;border-radius:14px;margin-bottom:14px;overflow:hidden}
+  .cert-card-top{padding:16px 18px}
+  .cert-card-top h4{font-size:15px;font-weight:700;color:#1e293b;margin-bottom:4px}
+  .cert-meta{font-size:13px;color:#64748b;margin-bottom:4px}
+  .hash-box{font-family:monospace;font-size:11px;color:#7c3aed;word-break:break-all;background:#f8f4ff;padding:8px 10px;border-radius:6px;margin-top:6px}
+
+  /* Media row */
+  .cert-media{display:flex;gap:12px;padding:0 18px 14px;align-items:stretch;flex-wrap:wrap}
+  .cert-img-box{flex:1;min-width:140px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .box-label{font-size:10px;font-weight:700;color:#7c3aed;text-transform:uppercase;padding:5px 8px;background:#fdf4ff;text-align:center;border-bottom:1px solid #e2e8f0}
+  .cert-img-box img.thumb{width:100%;height:120px;object-fit:cover;cursor:pointer;display:block}
+  .cert-img-box img.thumb:hover{opacity:.85}
+  .pdf-icon-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;flex:1}
+  .no-file-box{display:flex;align-items:center;justify-content:center;padding:16px;color:#cbd5e1;font-size:12px}
+  .qr-box{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
+
+  /* Buttons */
+  .cert-btns{display:flex;gap:8px;padding:0 18px 14px;flex-wrap:wrap}
+  .cbtn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .cbtn-view{background:#7c3aed;color:white}
+  .cbtn-dl{background:#059669;color:white}
+  .cbtn-verify{background:#f9fafb;color:#374151;border:1px solid #e2e8f0}
+  .cbtn-qrdl{background:#fdf4ff;color:#7c3aed;border:1px solid #e9d5ff}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h2>&#128269; Verify Student Certificate</h2>
+    <p class="sub">Enter student ID to authenticate their credentials</p>
+    <form method="post">
+      {% csrf_token %}
+      <label>Student ID</label>
+      <input name="student_id" placeholder="Enter student ID" required>
+      <button type="submit" class="btn">Verify Now</button>
+    </form>
+    <a href="{% url 'company_dashboard' %}" class="btn-back">&#8592; Back to Dashboard</a>
+  </div>
+
+  {% if result %}
+  <div class="card">
+    {% if result.status == 'verified' %}
+    <div class="result-verified">&#9989; {{ result.message }}</div>
+    <p style="font-size:14px;color:#64748b;margin-bottom:20px">Student: <strong>{{ result.student.name }}</strong> ({{ result.student.student_id }})</p>
+
+    {% for item in result.cert_data %}
+    {% with c=item.cert %}
+    <div class="cert-card">
+
+      <!-- Certificate info -->
+      <div class="cert-card-top">
+        <h4>{{ c.course }}</h4>
+        <div class="cert-meta">{{ c.year }} &middot; Grade: {{ c.grade|default:"N/A" }} &middot; Issued by {{ c.authority.name }} &middot; {{ c.issued_at|date:"d M Y" }}</div>
+        <div class="hash-box">&#128274; {{ c.blockchain_hash }}</div>
+      </div>
+
+      <!-- Certificate image + QR side by side -->
+      <div class="cert-media">
+
+        <!-- Certificate file -->
+        <div class="cert-img-box">
+          <div class="box-label">&#128196; Certificate File</div>
+          {% if c.certificate_file %}
+            {% with fname=c.certificate_file.name %}
+              {% if ".jpg" in fname or ".jpeg" in fname or ".png" in fname or ".gif" in fname or ".webp" in fname %}
+                <img class="thumb" src="{{ c.certificate_file.url }}"
+                     onclick="window.open('{{ c.certificate_file.url }}','_blank')"
+                     title="Click to open full size" alt="Certificate">
+              {% else %}
+                <div class="pdf-icon-box">
+                  <div style="font-size:42px">&#128196;</div>
+                  <div style="font-size:12px;color:#7c3aed;font-weight:600;margin-top:6px">PDF Certificate</div>
+                </div>
+              {% endif %}
+            {% endwith %}
+          {% else %}
+            <div class="no-file-box">No file uploaded</div>
+          {% endif %}
+        </div>
+
+        <!-- QR Code -->
+        {% if item.qr %}
+        <div class="qr-box">
+          <div class="box-label" style="background:#f0fdf4">&#128247; QR Code</div>
+          <img id="cqr_{{ c.id }}" src="{{ item.qr }}" width="100" height="100"
+               style="border:2px solid #ddd6fe;border-radius:8px;padding:3px;cursor:pointer"
+               onclick="window.open(this.src,'_blank')" alt="QR Code">
+          <span style="font-size:10px;color:#94a3b8;text-align:center">Scan to verify</span>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- Action buttons -->
+      <div class="cert-btns">
+        {% if c.certificate_file %}
+        <a class="cbtn cbtn-view" href="{{ c.certificate_file.url }}" target="_blank">&#128065; View Certificate</a>
+        <a class="cbtn cbtn-dl"   href="{{ c.certificate_file.url }}" download>&#11015; Download</a>
+        {% endif %}
+        <a class="cbtn cbtn-verify" href="{% url 'cert_detail' c.id %}">&#128269; Full Details</a>
+        {% if item.qr %}
+        <button class="cbtn cbtn-qrdl" onclick="dlQR('cqr_{{ c.id }}','qr_{{ c.student.student_id }}.png')">&#11015; QR Code</button>
+        {% endif %}
+      </div>
+
+    </div>
+    {% endwith %}
+    {% endfor %}
+
+    {% else %}
+    <div class="result-{{ result.status }}">
+      {% if result.status == 'no_access' %}&#128274;{% else %}&#10060;{% endif %} {{ result.message }}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+<script>
+function dlQR(imgId, fname){
+  const img=document.getElementById(imgId);
+  const c=document.createElement('canvas'); c.width=200; c.height=200;
+  document.body.appendChild(c);
+  c.getContext('2d').drawImage(img,0,0,200,200);
+  const a=document.createElement('a'); a.download=fname; a.href=c.toDataURL('image/png'); a.click();
+  document.body.removeChild(c);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate Uploaded — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f5f3ff;min-height:100vh;padding:30px 16px}
+  .container{max-width:700px;margin:0 auto}
+  .card{background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.10);padding:40px;margin-bottom:24px}
+  .success-icon{font-size:60px;text-align:center;margin-bottom:16px}
+  h1{font-size:26px;font-weight:800;color:#1e293b;text-align:center;margin-bottom:8px}
+  .sub{text-align:center;color:#64748b;font-size:15px;margin-bottom:30px}
+  .section-title{font-size:14px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+  .hash-box{background:#f8f4ff;border:1.5px solid #ddd6fe;border-radius:10px;padding:14px 16px;font-family:monospace;font-size:13px;word-break:break-all;color:#4c1d95;margin-bottom:20px;position:relative}
+  .copy-btn{position:absolute;top:10px;right:10px;background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer}
+  .copy-btn:hover{background:#6d28d9}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  .info-item label{font-size:12px;color:#94a3b8;display:block;margin-bottom:3px;font-weight:600}
+  .info-item span{font-size:14px;color:#1e293b;font-weight:600}
+  .qr-section{text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid #f1f5f9}
+  .qr-section img{border:3px solid #ede9fb;border-radius:12px;padding:8px;background:#fff}
+  .qr-label{font-size:13px;color:#64748b;margin-top:10px}
+  .actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+  .btn{flex:1;min-width:140px;padding:13px;border-radius:10px;font-size:14px;font-weight:600;text-align:center;text-decoration:none;border:none;cursor:pointer;transition:.2s}
+  .btn-primary{background:#7c3aed;color:white}
+  .btn-primary:hover{background:#6d28d9}
+  .btn-sec{background:#f1f5f9;color:#475569}
+  .btn-sec:hover{background:#e2e8f0}
+  .eth-badge{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:8px;padding:6px 12px;font-size:12px;color:#065f46;font-weight:600;margin-bottom:14px}
+  .no-eth{background:#fef9c3;border-color:#fde68a;color:#854d0e}
+  @media print {
+    .actions{display:none}
+    body{background:white}
+    .card{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="success-icon">&#9989;</div>
+    <h1>Certificate Uploaded Successfully!</h1>
+    <p class="sub">The certificate has been recorded and secured with a blockchain hash.</p>
+
+    {% if eth_tx %}
+    <div class="eth-badge">&#9654; Stored on Ethereum Blockchain &nbsp;|&nbsp; Block: {{ eth_block }}</div>
+    {% else %}
+    <div class="eth-badge no-eth">&#9888; Saved locally (Ganache not running)</div>
+    {% endif %}
+
+    {% if cert %}
+    <div class="section-title">Certificate Details</div>
+    <div class="info-grid">
+      <div class="info-item"><label>Student Name</label><span>{{ cert.student.name }}</span></div>
+      <div class="info-item"><label>Student ID</label><span>{{ cert.student.student_id }}</span></div>
+      <div class="info-item"><label>Course</label><span>{{ cert.course }}</span></div>
+      <div class="info-item"><label>Year</label><span>{{ cert.year }}</span></div>
+      <div class="info-item"><label>Grade</label><span>{{ cert.grade|default:"N/A" }}</span></div>
+      <div class="info-item"><label>Issued By</label><span>{{ cert.authority.name }}</span></div>
+    </div>
+    {% endif %}
+
+    <div class="section-title">Blockchain Hash (SHA-256)</div>
+    <div class="hash-box" id="hashBox">
+      {{ cert_hash }}
+      <button class="copy-btn" onclick="copyHash()">Copy</button>
+    </div>
+
+    {% if eth_tx %}
+    <div class="section-title">Ethereum Transaction Hash</div>
+    <div class="hash-box">{{ eth_tx }}</div>
+    {% endif %}
+
+    <!-- Certificate File + QR Code side by side -->
+    {% if qr_img or cert.certificate_file %}
+    <div class="section-title">Certificate & QR Code</div>
+    <div style="display:flex;gap:20px;align-items:stretch;background:#f8f4ff;border:1.5px solid #ddd6fe;border-radius:14px;padding:18px;margin-bottom:8px;flex-wrap:wrap">
+
+      <!-- Certificate file preview -->
+      {% if cert and cert.certificate_file %}
+      <div style="flex:1;min-width:160px;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div style="font-size:12px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px">&#128196; Certificate File</div>
+        {% with fname=cert.certificate_file.name %}
+          {% if ".jpg" in fname or ".jpeg" in fname or ".png" in fname or ".gif" in fname or ".webp" in fname %}
+            <img src="{{ cert.certificate_file.url }}"
+                 style="max-width:100%;max-height:200px;border-radius:10px;border:2px solid #c4b5fd;box-shadow:0 4px 12px rgba(0,0,0,.1);cursor:pointer"
+                 onclick="window.open(this.src,'_blank')"
+                 title="Click to open full size" alt="Certificate">
+          {% else %}
+            <a href="{{ cert.certificate_file.url }}" target="_blank"
+               style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:white;border-radius:10px;border:2px solid #c4b5fd;text-decoration:none;width:100%">
+              <span style="font-size:48px">&#128196;</span>
+              <span style="font-size:13px;font-weight:600;color:#7c3aed;margin-top:6px">Open PDF</span>
+            </a>
+          {% endif %}
+        {% endwith %}
+        <a href="{{ cert.certificate_file.url }}" download
+           style="padding:7px 16px;background:#7c3aed;color:white;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none">&#11015; Download File</a>
+      </div>
+      {% endif %}
+
+      <!-- Divider -->
+      {% if cert and cert.certificate_file and qr_img %}
+      <div style="width:1px;background:#ddd6fe;align-self:stretch;margin:0 4px"></div>
+      {% endif %}
+
+      <!-- QR Code -->
+      {% if qr_img %}
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0">
+        <div style="font-size:12px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px">&#128247; QR Code</div>
+        <img id="qrImg" src="{{ qr_img }}" width="180" height="180" alt="Certificate QR Code"
+             style="border:3px solid #c4b5fd;border-radius:12px;padding:6px;background:white;cursor:pointer"
+             onclick="window.open(this.src,'_blank')" title="Click to enlarge">
+        <p style="font-size:12px;color:#64748b;text-align:center">&#128247; Scan with phone camera<br>to verify on mobile</p>
+        <button onclick="downloadQR('qrImg','certificate_qr.png')"
+                style="padding:7px 16px;background:#7c3aed;color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">&#11015; Download QR</button>
+      </div>
+      {% endif %}
+
+    </div>
+    {% endif %}
+
+    <div class="actions">
+      <a href="{% url 'upload_certificate' %}" class="btn btn-primary">Upload Another</a>
+      <a href="{% url 'view_certificates' %}" class="btn btn-sec">View All Certificates</a>
+      <a href="{% url 'authority_dashboard' %}" class="btn btn-sec">Dashboard</a>
+
+    </div>
+  </div>
+</div>
+<script>
+function copyHash(){
+  const h = document.getElementById('hashBox').innerText.replace('Copy','').trim();
+  navigator.clipboard.writeText(h).then(()=>alert('Hash copied!'));
+}
+function downloadQR(imgId, filename){
+  const img = document.getElementById(imgId);
+  const canvas = document.createElement('canvas');
+  canvas.width = 200; canvas.height = 200;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, 200, 200);
+  const a = document.createElement('a');
+  a.download = filename || 'certificate_qr.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+</script>
+</body>
+</html>

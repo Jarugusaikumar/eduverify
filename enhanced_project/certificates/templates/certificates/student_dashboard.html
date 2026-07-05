@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0fdf4;color:#1e293b;min-height:100vh}
+  nav{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+  .nav-brand{font-size:18px;font-weight:700;color:#4f46e5;text-decoration:none}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .nav-back{padding:8px 16px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-weight:600;color:#64748b;text-decoration:none}
+  .nav-logout{padding:8px 16px;background:#059669;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none}
+  .page-header{background:linear-gradient(135deg,#059669,#10b981);color:white;padding:32px}
+  .page-header h1{font-size:24px;font-weight:800}
+  .user-badge{display:inline-block;background:rgba(255,255,255,.2);padding:4px 14px;border-radius:999px;font-size:13px;margin-top:8px;font-weight:600}
+  .main{max-width:960px;margin:32px auto;padding:0 24px}
+  .section{background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.08);margin-bottom:28px}
+  .section h2{font-size:17px;font-weight:700;margin-bottom:18px;color:#1e293b;border-bottom:2px solid #f1f5f9;padding-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:#f8fafc;padding:10px 14px;text-align:left;font-weight:600;color:#64748b;border-bottom:1px solid #e2e8f0}
+  td{padding:10px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+  .badge-Pending{background:#fef9c3;color:#854d0e}
+  .badge-Accepted{background:#d1fae5;color:#065f46}
+  .badge-Rejected{background:#fee2e2;color:#991b1b}
+  .btn-approve{background:#059669;color:white;border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;margin-right:6px}
+  .btn-reject{background:#e11d48;color:white;border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+  .empty{color:#94a3b8;text-align:center;padding:24px;font-size:14px}
+  .alerts{margin-bottom:18px}
+  .alert{padding:12px 16px;border-radius:8px;margin-bottom:8px;font-size:14px;font-weight:600}
+  .alert-success{background:#d1fae5;color:#065f46}
+  .alert-error{background:#fee2e2;color:#991b1b}
+
+  /* Certificate card — image + QR side by side */
+  .cert-card{border:1.5px solid #e2e8f0;border-radius:14px;margin-bottom:14px;overflow:hidden;background:#fff}
+  .cert-card:hover{border-color:#059669}
+  .cert-card-top{padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+  .cert-info{flex:1}
+  .cert-info h4{font-size:15px;font-weight:700;color:#1e293b;margin-bottom:4px}
+  .cert-meta{font-size:13px;color:#64748b;margin-bottom:4px}
+  .cert-hash{font-family:monospace;font-size:11px;color:#7c3aed;word-break:break-all}
+  /* Media row inside cert card */
+  .cert-media{display:flex;gap:12px;padding:0 18px 16px;align-items:stretch;flex-wrap:wrap}
+  .cert-img-box{flex:1;min-width:120px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .cert-img-box .box-label{font-size:10px;font-weight:700;color:#7c3aed;text-transform:uppercase;padding:5px 8px;background:#f0fdf4;text-align:center;border-bottom:1px solid #e2e8f0}
+  .cert-img-box img.thumb{width:100%;height:100px;object-fit:cover;cursor:pointer;display:block}
+  .cert-img-box img.thumb:hover{opacity:.85}
+  .cert-pdf-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;flex:1}
+  .cert-nofile{display:flex;align-items:center;justify-content:center;padding:14px;color:#cbd5e1;font-size:12px;text-align:center}
+  .qr-box{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+  .qr-box .box-label{font-size:10px;font-weight:700;color:#7c3aed;text-transform:uppercase;text-align:center}
+  .cert-btns{display:flex;gap:8px;padding:0 18px 14px;flex-wrap:wrap}
+  .cbtn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .cbtn-view{background:#7c3aed;color:white}
+  .cbtn-dl{background:#059669;color:white}
+  .cbtn-verify{background:#f0fdf4;color:#059669;border:1px solid #bbf7d0}
+  .cbtn-qrdl{background:#fdf4ff;color:#7c3aed;border:1px solid #e9d5ff}
+</style>
+</head>
+<body>
+<nav>
+  <a href="{% url 'home' %}" class="nav-brand">&#127891; EduVerify</a>
+  <div class="nav-right">
+    <a href="{% url 'home' %}" class="nav-back">&#8592; Home</a>
+    <a href="{% url 'student_logout' %}" class="nav-logout">Logout</a>
+  </div>
+</nav>
+<div class="page-header">
+  <h1>Student Dashboard</h1>
+  <div class="user-badge">&#127891; {{ student.name }} &mdash; {{ student.student_id }}</div>
+</div>
+<div class="main">
+  {% if messages %}
+  <div class="alerts">
+    {% for msg in messages %}
+    <div class="alert alert-{% if msg.tags == 'error' %}error{% else %}success{% endif %}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Company Access Requests -->
+  <div class="section">
+    <h2>&#128232; Company Access Requests</h2>
+    {% if access_requests %}
+    <table>
+      <tr><th>Company</th><th>Message</th><th>Status</th><th>Action</th></tr>
+      {% for req in access_requests %}
+      <tr>
+        <td><strong>{{ req.company.name }}</strong></td>
+        <td>{{ req.message|default:"No message"|truncatechars:60 }}</td>
+        <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+        <td>
+          {% if req.status == 'Pending' %}
+          <form method="post" style="display:inline">
+            {% csrf_token %}
+            <input type="hidden" name="request_id" value="{{ req.id }}">
+            <button name="action" value="approve" class="btn-approve">Approve</button>
+            <button name="action" value="reject" class="btn-reject">Reject</button>
+          </form>
+          {% else %}&mdash;{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No access requests yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- My Certificates -->
+  <div class="section">
+    <h2>&#127891; My Certificates</h2>
+    {% if cert_data %}
+      {% for item in cert_data %}
+      {% with c=item.cert %}
+      <div class="cert-card">
+
+        <!-- Top: course info -->
+        <div class="cert-card-top">
+          <div class="cert-info">
+            <h4>{{ c.course }}</h4>
+            <div class="cert-meta">{{ c.year }} &middot; Grade: {{ c.grade|default:"N/A" }} &middot; By {{ c.authority.name }}</div>
+            <div class="cert-hash">&#128274; {{ c.blockchain_hash}}</div>
+          </div>
+          {% if c.eth_tx_hash %}<span style="background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap">&#9654; On-Chain</span>{% endif %}
+        </div>
+
+        <!-- Media: Certificate image + QR code side by side -->
+        <div class="cert-media">
+
+          <!-- Certificate file preview -->
+          <div class="cert-img-box">
+            <div class="box-label">&#128196; Certificate</div>
+            {% if c.certificate_file %}
+              {% with fname=c.certificate_file.name %}
+                {% if ".jpg" in fname or ".jpeg" in fname or ".png" in fname or ".gif" in fname or ".webp" in fname %}
+                  <img class="thumb" src="{{ c.certificate_file.url }}"
+                       onclick="window.open('{{ c.certificate_file.url }}','_blank')"
+                       title="Tap to open full size" alt="Certificate">
+                {% else %}
+                  <div class="cert-pdf-icon">
+                    <div style="font-size:36px">&#128196;</div>
+                    <div style="font-size:12px;color:#7c3aed;font-weight:600;margin-top:4px">PDF File</div>
+                  </div>
+                {% endif %}
+              {% endwith %}
+            {% else %}
+              <div class="cert-nofile">No file uploaded</div>
+            {% endif %}
+          </div>
+
+          <!-- QR Code -->
+          {% if item.qr %}
+          <div class="qr-box">
+            <div class="box-label">&#128247; QR Code</div>
+            <img id="sqr_{{ c.id }}" src="{{ item.qr }}" width="90" height="90"
+                 style="border:2px solid #ddd6fe;border-radius:8px;padding:3px;cursor:pointer"
+                 onclick="window.open(this.src,'_blank')" title="Tap to enlarge" alt="QR">
+            <span style="font-size:10px;color:#94a3b8;text-align:center">Scan to verify</span>
+          </div>
+          {% endif %}
+
+        </div>
+
+        <!-- Buttons -->
+        <div class="cert-btns">
+          {% if c.certificate_file %}
+          <a class="cbtn cbtn-view" href="{{ c.certificate_file.url }}" target="_blank">&#128065; View</a>
+          <a class="cbtn cbtn-dl" href="{{ c.certificate_file.url }}" download>&#11015; Download</a>
+          {% endif %}
+          <a class="cbtn cbtn-verify" href="{% url 'cert_detail' c.id %}">&#128269; Verify</a>
+          {% if item.qr %}
+          <button class="cbtn cbtn-qrdl" onclick="dlQR('sqr_{{ c.id }}','qr_{{ c.student.student_id }}.png')">&#11015; QR</button>
+          {% endif %}
+        </div>
+
+      </div>
+      {% endwith %}
+      {% endfor %}
+    {% else %}
+    <p class="empty">No certificates yet. Ask your university to upload your certificates.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Image modal for full-size view -->
+<div id="modal" onclick="this.style.display='none'"
+     style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;align-items:center;justify-content:center">
+  <img id="modalImg" style="max-width:92vw;max-height:88vh;border-radius:12px" src="" alt="">
+</div>
+
+<script>
+function dlQR(imgId, fname){
+  const img=document.getElementById(imgId);
+  const c=document.createElement('canvas'); c.width=200; c.height=200;
+  document.body.appendChild(c);
+  c.getContext('2d').drawImage(img,0,0,200,200);
+  const a=document.createElement('a'); a.download=fname; a.href=c.toDataURL('image/png'); a.click();
+  document.body.removeChild(c);
+}
+</script>
+</body>
+</html>

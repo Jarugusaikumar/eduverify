@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification History — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#fdf2f8;color:#1e293b;min-height:100vh}
+  nav{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+  .nav-brand{font-size:18px;font-weight:700;color:#4f46e5;text-decoration:none}
+  .nav-back{padding:8px 16px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-weight:600;color:#64748b;text-decoration:none}
+  .page-header{background:linear-gradient(135deg,#db2777,#f43f5e);color:white;padding:32px}
+  .page-header h1{font-size:24px;font-weight:800}
+  .main{max-width:960px;margin:36px auto;padding:0 24px}
+  .section{background:#fff;border-radius:14px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:#f8fafc;padding:10px 14px;text-align:left;font-weight:600;color:#64748b;border-bottom:1px solid #e2e8f0}
+  td{padding:10px 14px;border-bottom:1px solid #f1f5f9}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+  .badge-verified{background:#d1fae5;color:#065f46}
+  .badge-failed{background:#fee2e2;color:#991b1b}
+  .badge-no{background:#fef9c3;color:#854d0e}
+  .empty{color:#94a3b8;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<nav>
+  <a href="{% url 'home' %}" class="nav-brand">&#127891; EduVerify</a>
+  <a href="{% url 'company_dashboard' %}" class="nav-back">&#8592; Dashboard</a>
+</nav>
+<div class="page-header">
+  <h1>Verification History</h1>
+  <p style="opacity:.85;margin-top:6px">{{ company_name }}</p>
+</div>
+<div class="main">
+  <div class="section">
+    {% if logs %}
+    <table>
+      <tr><th>Student</th><th>Certificate</th><th>Result</th><th>Date</th></tr>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.student.name }} ({{ log.student.student_id }})</td>
+        <td>{{ log.certificate.course|default:"—" }}</td>
+        <td><span class="badge badge-{% if log.result == 'Verified' %}verified{% elif log.result == 'Failed' %}failed{% else %}no{% endif %}">{{ log.result }}</span></td>
+        <td>{{ log.verified_at|date:"d M Y, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No verification history yet.</p>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>

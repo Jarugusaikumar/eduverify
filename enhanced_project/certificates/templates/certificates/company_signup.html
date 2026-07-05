@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Signup — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#fdf2f8;display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .card{background:#fff;padding:40px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.12);width:100%;max-width:400px}
+  h2{font-size:22px;font-weight:800;margin-bottom:6px;color:#1e293b}
+  .sub{font-size:14px;color:#64748b;margin-bottom:24px}
+  label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:5px}
+  input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:16px;outline:none;transition:border .2s}
+  input:focus{border-color:#db2777}
+  .btn{width:100%;padding:13px;background:#db2777;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#be185d}
+  .links{margin-top:18px;text-align:center;font-size:13px;color:#64748b}
+  .links a{color:#db2777;font-weight:600;text-decoration:none}
+  .alert-error{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;font-weight:600;background:#fee2e2;color:#991b1b}
+  .alert-success{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;font-weight:600;background:#d1fae5;color:#065f46}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Company Signup</h2>
+  <p class="sub">Create your employer account</p>
+  {% if messages %}{% for msg in messages %}<div class="alert-{% if msg.tags == 'error' %}error{% else %}success{% endif %}">{{ msg }}</div>{% endfor %}{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <label>Company Name</label>
+    <input name="name" placeholder="Your company name" required>
+    <label>Email</label>
+    <input name="email" type="email" placeholder="hr@company.com" required>
+    <label>Password</label>
+    <input name="password" type="password" placeholder="Create a password" required>
+    <button type="submit" class="btn">Sign Up</button>
+  </form>
+  <div class="links">
+    <a href="{% url 'company_login' %}">Already registered? Login</a> &nbsp;|&nbsp;
+    <a href="{% url 'home' %}">&#8592; Home</a>
+  </div>
+</div>
+</body>
+</html>

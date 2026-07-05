@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate — {{ cert.student.name }} — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f2f8;min-height:100vh;padding:20px 12px}
+  .container{max-width:600px;margin:0 auto}
+  .genuine-banner{background:linear-gradient(135deg,#059669,#10b981);color:white;border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:20px;box-shadow:0 4px 20px rgba(5,150,105,.3)}
+  .fake-banner{background:linear-gradient(135deg,#dc2626,#ef4444);color:white;border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .banner-icon{font-size:36px}
+  .banner-text h2{font-size:17px;font-weight:800}
+  .banner-text p{font-size:13px;opacity:.9;margin-top:3px}
+  .cert-card{background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.12);overflow:hidden;margin-bottom:20px}
+  .cert-header{background:linear-gradient(135deg,#7c3aed,#6366f1);color:white;padding:28px 24px;text-align:center}
+  .cert-header .logo{font-size:36px;margin-bottom:6px}
+  .cert-header h1{font-size:18px;font-weight:800}
+  .cert-header p{opacity:.8;font-size:13px;margin-top:2px}
+  .cert-body{padding:28px 24px}
+  .student-name{font-size:26px;font-weight:800;color:#1e293b;text-align:center;margin-bottom:4px}
+  .cert-subtitle{text-align:center;color:#64748b;font-size:14px;margin-bottom:8px}
+  .course-name{font-size:20px;font-weight:800;color:#7c3aed;text-align:center;margin-bottom:24px}
+  .divider{border:none;border-top:2px dashed #e2e8f0;margin:20px 0}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  .info-item label{font-size:11px;color:#94a3b8;text-transform:uppercase;font-weight:700;display:block;margin-bottom:3px}
+  .info-item span{font-size:14px;font-weight:700;color:#1e293b}
+  .hash-box{background:#f8f4ff;border:1.5px solid #ddd6fe;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .hash-label{font-size:10px;color:#7c3aed;font-weight:800;text-transform:uppercase;margin-bottom:6px}
+  .hash-value{font-family:monospace;font-size:11px;word-break:break-all;color:#4c1d95}
+  .cert-file-section{margin-bottom:20px}
+  .section-label{font-size:11px;font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;text-align:center}
+  .cert-img-preview{width:100%;border-radius:12px;border:2px solid #ddd6fe;box-shadow:0 4px 16px rgba(0,0,0,.12);margin-bottom:12px;display:block;cursor:pointer}
+  .pdf-placeholder{background:#f8f4ff;border:2px solid #ddd6fe;border-radius:12px;padding:24px;text-align:center;margin-bottom:12px}
+  .file-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .file-btn{display:inline-flex;align-items:center;gap:7px;padding:11px 20px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;border:none;cursor:pointer}
+  .btn-view{background:#7c3aed;color:white}
+  .btn-download{background:#059669;color:white}
+  .qr-section{text-align:center;padding:20px 0 10px;border-top:1px solid #f1f5f9}
+  .qr-section img{border:3px solid #ede9fb;border-radius:12px;padding:8px;max-width:180px}
+  .qr-label{font-size:12px;color:#94a3b8;margin-top:8px}
+  /* Action buttons - replaced Print with Download */
+  .actions{display:flex;gap:10px;margin-top:16px}
+  .btn-action{flex:1;padding:12px;text-align:center;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;border:none;cursor:pointer;display:block}
+  .btn-dl-cert{background:#7c3aed;color:white}
+  .btn-home{background:#f1f5f9;color:#475569}
+</style>
+</head>
+<body>
+<div class="container">
+
+  {% if hash_mismatch %}
+  <div class="fake-banner">
+    <div class="banner-icon">&#10060;</div>
+    <div class="banner-text"><h2>CERTIFICATE INVALID</h2><p>Hash mismatch — this certificate may have been tampered</p></div>
+  </div>
+  {% elif is_genuine %}
+  <div class="genuine-banner">
+    <div class="banner-icon">&#9989;</div>
+    <div class="banner-text"><h2>GENUINE CERTIFICATE</h2><p>Verified on Ethereum blockchain — 100% authentic</p></div>
+  </div>
+  {% endif %}
+
+  <div class="cert-card">
+    <div class="cert-header">
+      <div class="logo">&#127891;</div>
+      <h1>EduVerify</h1>
+      <p>Blockchain-Verified Academic Certificate</p>
+    </div>
+    <div class="cert-body">
+
+      <div class="student-name">{{ cert.student.name }}</div>
+      <div class="cert-subtitle">has successfully completed</div>
+      <div class="course-name">{{ cert.course }}</div>
+      <hr class="divider">
+
+      <div class="info-grid">
+        <div class="info-item"><label>Student ID</label><span>{{ cert.student.student_id }}</span></div>
+        <div class="info-item"><label>Year</label><span>{{ cert.year }}</span></div>
+        <div class="info-item"><label>Grade / CGPA</label><span>{{ cert.grade|default:"N/A" }}</span></div>
+        <div class="info-item"><label>Issued By</label><span>{{ cert.authority.name }}</span></div>
+        <div class="info-item"><label>Issue Date</label><span>{{ cert.issued_at|date:"d M Y" }}</span></div>
+        <div class="info-item"><label>Certificate ID</label><span>#{{ cert.id }}</span></div>
+      </div>
+
+      <!-- ── CERTIFICATE FILE (image shown inline, PDF shown as icon) ── -->
+      {% if cert.certificate_file %}
+      <div class="cert-file-section">
+        <div class="section-label">&#128196; Certificate File</div>
+        {% with fname=cert.certificate_file.name %}
+          {% if ".jpg" in fname or ".jpeg" in fname or ".png" in fname or ".gif" in fname or ".webp" in fname %}
+            <img class="cert-img-preview"
+                 src="{{ cert.certificate_file.url }}"
+                 alt="Certificate"
+                 onclick="window.open(this.src,'_blank')"
+                 title="Tap to open full size">
+          {% else %}
+            <div class="pdf-placeholder">
+              <div style="font-size:52px;margin-bottom:8px">&#128196;</div>
+              <div style="font-size:14px;color:#4c1d95;font-weight:700">PDF Certificate</div>
+              <div style="font-size:12px;color:#7c3aed;margin-top:4px">Click button below to open</div>
+            </div>
+          {% endif %}
+        {% endwith %}
+        <div class="file-btns">
+          <a class="file-btn btn-view" href="{{ cert.certificate_file.url }}" target="_blank">&#128065; View</a>
+        
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Blockchain hashes -->
+      <div class="hash-box">
+        <div class="hash-label">&#128274; SHA-256 Blockchain Hash</div>
+        <div class="hash-value">{{ cert.blockchain_hash }}</div>
+      </div>
+      {% if cert.eth_tx_hash %}
+      <div class="hash-box">
+        <div class="hash-label">&#9654; Ethereum TX Hash</div>
+        <div class="hash-value">{{ cert.eth_tx_hash }}</div>
+      </div>
+      {% endif %}
+      
+
+      <!-- QR Code -->
+      {% if qr_img %}
+      <div class="qr-section">
+        <img src="{{ qr_img }}" alt="Certificate QR Code">
+        <p class="qr-label">&#128247; Scan to verify on another device</p>
+      </div>
+      
+      {% endif %}
+
+      <div class="actions">
+        {% if cert.certificate_file %}
+        <a href="{{ cert.certificate_file.url }}" download class="btn-action btn-dl-cert">&#11015; Download Certificate</a>
+        {% endif %}
+       <button onclick="history.back()" class="btn-action btn-back"> Back</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Send Request — EduVerify</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#fdf2f8;display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .card{background:#fff;padding:40px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.12);width:100%;max-width:440px}
+  h2{font-size:22px;font-weight:800;margin-bottom:6px;color:#1e293b}
+  .sub{font-size:14px;color:#64748b;margin-bottom:24px}
+  label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:5px}
+  input,textarea{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:16px;outline:none;transition:border .2s;font-family:inherit}
+  input:focus,textarea:focus{border-color:#db2777}
+  textarea{resize:vertical;min-height:90px}
+  .btn{width:100%;padding:13px;background:#db2777;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#be185d}
+  .btn-back{width:100%;padding:13px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;text-decoration:none;display:block;text-align:center}
+  .btn-back:hover{background:#e2e8f0}
+  .alert-error{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;font-weight:600;background:#fee2e2;color:#991b1b}
+  .alert-warning{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;font-weight:600;background:#fef9c3;color:#854d0e}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Send Certificate Request</h2>
+  <p class="sub">Request access to a student's credentials</p>
+  {% if messages %}{% for msg in messages %}<div class="alert-{% if msg.tags == 'error' %}error{% else %}warning{% endif %}">{{ msg }}</div>{% endfor %}{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <label>Student ID</label>
+    <input name="student_id" placeholder="Enter student ID" required>
+    <label>Message (optional)</label>
+    <textarea name="message" placeholder="Explain why you need access..."></textarea>
+    <button type="submit" class="btn">Send Request</button>
+  </form>
+  <a href="{% url 'company_dashboard' %}" class="btn-back">&#8592; Back to Dashboard</a>
+</div>
+</body>
+</html>
