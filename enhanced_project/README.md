@@ -1,5 +1,31 @@
 # Blockchain Certificate Verification System
 ## Ethereum + Ganache + Django + MySQL
+# EduVerify
+
+EduVerify is a blockchain-based certificate verification system.  
+It allows institutions to issue certificates securely and enables companies or individuals to verify them online.
+
+---
+
+## 🚀 Features
+- Blockchain-powered certificate registry
+- Secure certificate upload and verification
+- Role-based dashboards (Authority, Company, Student)
+- QR code generation for certificates
+- Django backend with Solidity smart contracts
+
+---
+
+## 🛠️ Tech Stack
+- **Backend:** Django, Python
+- **Blockchain:** Solidity, Web3
+- **Database:** SQL Server / SQLite
+- **Frontend:** HTML, CSS, Bootstrap
+- **Other:** QR code utilities
+
+---
+
+## 📂 Project Structure
 
 ---
 
